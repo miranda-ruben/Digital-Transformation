@@ -74,8 +74,20 @@ def build_prompt(source_text, question, selected_dates, valid_refusal):
 
     Copy source URLs exactly as they appear in the supplied sources.
     Never invent, modify, shorten or reconstruct URLs.
+    Copy every URL character by character from the approved source list.
+    Never change the domain name of an approved URL
     Never use placeholder URLs.
     If no valid source URL supports a claim, do not include that claim.
+    Before returning your answer, verify that every URL exactly matches an approved source URL.
+
+    When a programme or procedure has been discontinued,
+    always explicitly mention its discontinuation and the
+    academic year from which it no longer applies.
+
+    Clearly distinguish historical procedures from current rules.
+
+    When fees or requirements depend on another institution,
+    advise the student to verify them with that institution.
 
     Official source:
     {source_text}

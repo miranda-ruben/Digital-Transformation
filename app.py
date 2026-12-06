@@ -162,15 +162,26 @@ model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 def generate_with_retry(prompt, attempts=3):
     for attempt in range(attempts):
         try:
-            return client.models.generate_content(
+            response = client.models.generate_content(
                 model=model,
                 contents=prompt
             )
 
+            usage = getattr(response, "usage_metadata", None)
+
+            if usage:
+                print("----- Token Usage -----")
+                print("Input tokens:", usage.prompt_token_count)
+                print("Output tokens:", usage.candidates_token_count)
+                print("Thinking tokens:", getattr(usage, "thoughts_token_count", 0) or 0)
+                print("Total tokens:", usage.total_token_count)
+                print("-----------------------")
+
+            return response
+
         except ServerError as e:
             if e.code != 503 or attempt == attempts - 1:
                 raise
-
             time.sleep(5 * (attempt + 1))
 
 def check_source(answer):
@@ -180,14 +191,17 @@ def check_source(answer):
     if " ".join(answer.split()) == VALID_REFUSAL:
         return True
 
-    citations = [
-        match.rstrip(".,;:!?)]}")
-        for match in URL_PATTERN.findall(answer)
-    ]
+    citations = [match.rstrip(".,;:!?)]}") for match in URL_PATTERN.findall(answer)]
 
-    return bool(citations) and all(
-        citation in APPROVED_SOURCES for citation in citations
-    )
+    rejected = [citation for citation in citations if citation not in APPROVED_SOURCES]
+
+    if rejected:
+        app.logger.warning("Rejected URLs: %s", rejected)
+
+    if not citations:
+        app.logger.warning("No citations found in the answer.")
+
+    return bool(citations) and not rejected
 
 
 def get_source_dates(answer):
@@ -230,14 +244,22 @@ def ask():
     selected_dates = {d["url"]: d["checked"] for d in selected}
 
     try:
-        response = generate_with_retry(
-            build_prompt(
-                source_text,
-                question,
-                selected_dates,
-                VALID_REFUSAL
-            )
+        prompt = build_prompt(
+            source_text,
+            question,
+            selected_dates,
+            VALID_REFUSAL
         )
+
+        response = generate_with_retry(prompt)
+
+        if not check_source(response.text or ""):
+            app.logger.warning("Invalid citations. Retrying once.")
+
+            response = generate_with_retry(
+                prompt + "\nUse only the exact approved source URLs. "
+                "Do not invent or modify any URLs."
+            )
 
     except ClientError as e:
         if e.code == 429:
@@ -261,16 +283,6 @@ def ask():
         return jsonify({
             "error": "Something went wrong. Please try again later."
         }), 500
-
-    usage = getattr(response, "usage_metadata", None)
-
-    if usage:
-        print("----- Token Usage -----")
-        print("Input tokens:", usage.prompt_token_count)
-        print("Output tokens:", usage.candidates_token_count)
-        print("Thinking tokens:", getattr(usage, "thoughts_token_count", 0))
-        print("Total tokens:", usage.total_token_count)
-        print("-----------------------")
 
     if not check_source(response.text or ""):
         return jsonify({

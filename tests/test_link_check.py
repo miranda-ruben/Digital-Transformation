@@ -68,7 +68,7 @@ def test_answer_with_unapproved_link_is_replaced_by_the_could_not_verify_message
 
     assert response.status_code == 200
     assert response.get_json() == {"answer": UNVERIFIED}  # the bad text never reaches the student
-    assert len(fake.models.calls) == 1
+    assert len(fake.models.calls) == 2
 
 
 def test_answer_without_a_link_is_replaced_by_the_could_not_verify_message(ask):
