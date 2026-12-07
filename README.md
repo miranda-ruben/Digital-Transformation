@@ -75,7 +75,7 @@ Each document includes its official URL and last-checked date.
 
 ### Information Retrieval
 
-The application uses keyword-based document selection to identify the most relevant sources before generating an answer.
+The application uses keyword-based document selection to identify up to six relevant documents from the 27 official university sources before generating an answer.
 
 ### Validation and Error Handling
 
@@ -94,35 +94,61 @@ An automated scoring script uses Gemini to assess whether each expected key poin
 
 The results of the initial and improved versions were compared. Key-point coverage measures answer completeness and does not guarantee factual accuracy.
 
-### Evaluation Results
 
-## Evaluation Results (Before → After)
-   Evaluation questions: 20 → 20
-   Successful API requests: 85% → 100%
-   Key points covered: 72/92 → 75/92
-   Overall key-point coverage: 78.3% → 81.5%
-   Average score per question: 74.8% → 81.2%
-   Questions with zero points: 3 → 2
-   API rate-limit errors: 3 → 0
+### Evaluation Results (Before → After)
 
-Overall key-point coverage improved by 3.2 percentage points. No API rate-limit errors occurred during the updated experiment.
+| Metric | Initial version | M4 version | Final version |
+|---|---:|---:|---:|
+| Evaluation questions | 20 | 20 | 20 |
+| Key points covered | 72/92 | 75/92 | 79/92 |
+| Overall key-point coverage | 78.3% | 81.5% | 85.9% |
+| Questions with zero points | 3 | 2 | 0 |
 
-## Evaluation Results (Baseline vs App)
-   Evaluation questions: 20 vs 20
-   Key points covered: 45/92 vs 66/92
-   Overall key-point coverage: 48.9% vs 71.7%
-   Questions with zero points: 5 vs 3
+Overall key-point coverage improved by 7.6 percentage points between the initial and final versions.
+
+The improvement during Milestone 4 was mainly due to reducing API rate-limit errors by introducing a delay between evaluation requests. However, stricter citation validation also caused some valid answers to be rejected, particularly for Q2 and Q9.
+
+The final version introduced additional prompt instructions and an automatic retry mechanism for invalid citations. In the final evaluation, all 20 questions received at least partial credit.
+
+### Evaluation Results (Baseline vs App)
+
+| Metric | Baseline (Gemini without university sources) | UniGuideAI |
+|---|---:|---:|
+| Evaluation questions | 20 | 20 |
+| Key points covered | 45/92 | 79/92 |
+| Overall key-point coverage | 48.9% | 85.9% |
+| Questions with zero points | 5 | 0 |
+
+Comparing the baseline with the latest experiment, the table shows an improvement of 37 percentage points in overall key-point coverage.
+
+A significant difference between the two approaches is that UniGuideAI received at least partial credit for all 20 questions, whereas the baseline received zero points for five questions. These results suggest that providing official university sources and structured AI instructions improves the completeness of the generated answers. 
+
 ### Three Failure Cases
 
-1. Q17: Fabricated source URL.
-2. Q11: Missing academic-year warning.
-3. Q19: API rate-limit error.
+**1. Q2 – Incorrect refusal**
 
-[Original questions and answers can be found in PROJECT_LOG simplified.md]
+Question: Which documents and administrative forms are required for an Erasmus exchange?
+Actual response: "I couldn't verify this answer using the approved university sources."
+Reason: The citation validation mechanism rejected the generated answer because of an unapproved source URL.
+Improvement: Additional prompt instructions and an automatic retry mechanism were introduced. In the final evaluation, Q2 received 3/4 points.
+
+**2. Q9 – Incorrect refusal**
+
+Question: Important deadlines and administrative milestones throughout an Erasmus exchange.
+Actual response: "I couldn't verify this answer using the approved university sources."
+Reason: Gemini generated modified source URLs that were rejected by the citation validation mechanism.
+Improvement: The application now retries the generation once when invalid citations are detected. In the final evaluation, Q9 received 5/7 points.
+
+**3. Q11 – Missing academic-year warning**
+
+Question: Financial support available for an Erasmus exchange?
+The generated answer provided financial information for the 2025/2026 academic year but did not explicitly warn that these amounts were not confirmed for 2026/2027.
+Reason: The model did not distinguish between historical and current financial information.
+This remains a known limitation of the application.
 
 ### Run the Automated Tests
 
-- `pip install -r requirements-dev.txt`
+- `pip install -r requirements.txt`
 - `python -m pytest`
 
 They check that:
@@ -133,6 +159,11 @@ They check that:
 - only the question and the selected pages are sent to Gemini;
 - debug mode is off and a broken request returns 400;
 - the scoring script counts correctly.
+
+### Run the Baseline Evaluation
+
+- `python experiment_baseline.py`
+- `python score_key_points.py baseline_results.json`
 
 ### Run the Key-Point Evaluation
 
@@ -154,6 +185,15 @@ The expected answers are stored in `expected_answers.json`.
 
 ### Privacy, Risks and Ethics
 
+Atleast for now, UniGuideAI does not require students to create an account or provide personal information. However, students may unintentionally include personal information in their questions.
+
+Student questions and selected university documents are transmitted to Google Gemini to generate answers. Students should avoid submitting sensitive or confidential information like passwords.
+
+The application does not intentionally store student conversations permanently. Data retention by the external AI provider depends on Google's applicable API terms and policies.
+
+Potential risks include incorrect, incomplete, outdated or biased information. Official university sources, citation validation and last-checked dates are used to reduce these risks but it will not make the app 100% accurate.
+
+UniGuideAI provides administrative guidance rather, therefore unlikely to be classified as a high-risk AI system under the EU AI Act in its current form. Students should verify important information with the relevant university department.
 
 ## 8. Business Case
 
@@ -187,5 +227,11 @@ It would start with sending emails to every student, advertised on the Universit
 - Gemini pricing could vary
 - Outdated Information
 
-### 9. AI Tools Used by the Team
+## 9. AI Tools Used by the Team
+
+| AI Tool | Purpose |
+|---|---|
+| ChatGPT | Programming assistance, debugging, documentation and prompt engineering. |
+| Google Gemini | Answer generation, experiments and automated evaluation. |
+| Groq | Alternative AI approach explored during Milestone 2. |
 ## 10. Who Did What
