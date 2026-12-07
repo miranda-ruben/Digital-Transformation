@@ -1,124 +1,62 @@
-# Business Case: UniGuideAI
+### Pricing
 
-## Customer and Users
+**Price for the customer (the University):** 149 EUR per month, flat, up to 5,000 questions per month. Above that, 0.02 EUR per extra question. Students use it for free.
+This is a proposed pilot price, not a market-tested one.
 
-- **Users:** University of Luxembourg students, starting with Erasmus+ outgoing mobility and free movers.
-- **Customer (payer):** The International Relations Office (BRI) and student administration departments of the University of Luxembourg.
+**Why this price:** it is about 3.8x our total cost at 5,000 questions (38.70 EUR, see below). It is also small next to the staff time the tool can save. Assumption, to be adjusted: 5% of 5,000 questions would otherwise become an email to the office, at 10 minutes each = 41.7 hours per month. At an assumed 30 EUR per hour that is about 1,250 EUR per month.
 
-## Market Size
+### Unit Economics
 
-The initial market is the University of Luxembourg (about 7,200 students according to the university's facts and figures page). The product could be extended to any university taking part in Erasmus+, because only the document base changes, not the application.
+One action = one student question and one answer.
 
-## Business Model
+**Measured on our 20 test questions** (7 December 2026, `python experiment.py`, token counts printed by the app from Gemini's `usage_metadata`). Every question sends 6 full documents.
 
-B2B subscription. The university pays a flat monthly fee and students use the application for free. The fee covers hosting, AI usage up to a query allowance, and regular updates of the source documents.
-
-## Measured Technical Basis
-
-All figures below come from our own repository, not from guesses.
-
-| Item | Value | Where it comes from |
+| | Per Gemini call | Per action (incl. retries) |
 |---|---|---|
-| Model | Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite`) | `app.py` / `.env.example` |
-| Sources sent per question | 6 full documents (`select_sources(limit=6)`) | `app.py` |
-| Prompt size (average) | about 33,600 characters, range 25,700 to 40,900 | rebuilt with the real `build_prompt` and `select_sources` for all 20 test questions |
-| Input tokens per query (estimate) | about 8,400 (range 6,400 to 10,200) | characters / 4; see note below |
-| Output tokens per query (estimate) | about 850 | average answer is 3,410 characters in `experiment_results.json` |
-| Median / mean latency | 2.0 s / 3.2 s | `experiment_results.json`, 20 requests, all HTTP 200 |
+| Input tokens | 8,070 average (6,188 to 9,828) | **9,684** |
+| Output tokens | 1,298 average (maximum 3,673) | **1,558** |
+| Thinking tokens | 0 | 0 |
 
-**Note on the token estimate.** The previous estimate of 1,000 input tokens was wrong, because the prompt contains six whole documents. The figures above use 4 characters per token, which is a common approximation for English text. The exact count should be read from the API: `app.py` already prints `usage.prompt_token_count` and `usage.candidates_token_count` for every call. Before submission, run `python experiment.py` once, average those printed values over the 20 questions, and replace the estimates here. Thinking tokens are billed as output tokens and are printed too, so include them in the output figure.
+For 4 of the 20 questions (20%) the first answer failed our link check, so the app called Gemini a second time. That is 24 calls for 20 questions (1.2 calls per action), which raises the cost of an action by 20%. M3 assumed 1,000 input and 3,000 output tokens.
 
-## Pricing and Cost per Query
+**Price (Gemini 3.5 Flash-Lite, standard paid tier):** 0.30 USD per 1M input tokens and 2.50 USD per 1M output tokens (source: aiganak.com, checked 4 December 2026; confirm on Google's pricing page). Converted at 1 EUR = 1.0827 USD (Banque de France, 3 December 2026): **0.2771 EUR per 1M input tokens and 2.3090 EUR per 1M output tokens**.
 
-**Model price (Google AI Studio / Vertex AI, checked 7 December 2026):** $0.30 per 1M input tokens and $2.50 per 1M output tokens. Prices should be re-checked on the official pricing page (https://ai.google.dev/pricing) before submission.
+| | Input | Output | Cost per action |
+|---|---|---|---|
+| M3 assumption | 1,000 | 3,000 | 0.0072 EUR |
+| Measured (base case) | 9,684 | 1,558 | 0.0063 EUR |
+| Without retries (1 call, 8,070 in / 1,298 out) | 8,070 | 1,298 | 0.0052 EUR |
+| If we send 3 documents instead of 6 (roughly half the input) | 4,842 | 1,558 | 0.0049 EUR |
 
-```
-cost per query = 8,400 / 1,000,000 x $0.30  +  850 / 1,000,000 x $2.50
-               = $0.0025 + $0.0021
-               = about $0.0046
-```
+Base case: 9,684 x 0.2771 / 1,000,000 + 1,558 x 2.3090 / 1,000,000 = **0.0063 EUR per action**.
 
-Our code retries once when the citation check fails, which repeats the full prompt. We assume 10% of queries are retried, which adds about $0.0003. **Cost per query: about $0.005.**
+| Questions per month | Gemini cost per month |
+|---|---|
+| 1,000 | 6.28 EUR |
+| 3,000 | 18.84 EUR |
+| 5,000 | 31.40 EUR |
+| 10,000 | 62.81 EUR |
 
-Range: from $0.004 (6,400 input tokens) to $0.0052 (10,200 input tokens) before retries. If thinking tokens double the output, the cost rises to about $0.0063.
+### Fixed Costs and Break-Even
 
-## Hosting
+**Where it runs:** today the app runs on our own laptops (Flask development server). For production it would run as a web service, for example on Render (0.5 CPU, 512 MB RAM, 7 USD = **6.47 EUR per month**, Hobby workspace 0 USD). It only serves 27 small text files and calls the Gemini API, so a small instance should be enough. An EU alternative is Hetzner CX23 (2 vCPU, 4 GB, 5.99 EUR per month excluding VAT), but it was marked unavailable when we checked. Production would also need a proper server (gunicorn) instead of `app.run()`.
 
-| Option | Monthly cost | Use |
-|---|---|---|
-| Current: local machine (`python app.py`) | $0 | development and evaluation only |
-| Proposed: small VPS (1 to 2 vCPU, 2 GB RAM) running Flask behind gunicorn | about 5 to 10 EUR (verify on the provider's price page; we budget 10 EUR) | pilot and production for one university |
-| Alternative: the university's own IT infrastructure | no marginal cost, but needs IT approval | preferred long term for data residency and GDPR |
+| Fixed cost per month | Amount |
+|---|---|
+| Hosting (Render, 0.5 CPU / 512 MB) | 6.47 EUR |
+| Domain name (assumption: 10 EUR per year) | 0.83 EUR |
+| **Total fixed** | **7.30 EUR** |
 
-The application is lightweight: it keeps the 27 documents in memory and the heavy work is done by the Gemini API, so a small server is enough. The Gemini API key must stay on the server in the `.env` file.
+Prices checked on 7 December 2026: [Render](https://render.com/pricing.md), [Hetzner](https://www.hetzner.com/cloud/cost-optimized).
 
-## Unit Economics
+**Break-even at 149 EUR per month:**
 
-Assumptions (to be adjusted with real usage data):
+| Questions per month | Total cost (fixed + Gemini) | Profit per customer | Margin |
+|---|---|---|---|
+| 1,000 | 13.58 EUR | 135.42 EUR | 91% |
+| 5,000 | 38.70 EUR | 110.30 EUR | 74% |
+| 10,000 | 70.11 EUR | 78.89 EUR | 53% |
 
-- **Pilot:** 300 active students, 10 questions per month each = 3,000 queries.
-- **University-wide:** 2,000 active students, 8 questions per month each = 16,000 queries.
-- Maintenance: 4 hours per month to update source documents and check last-checked dates, valued at 40 EUR per hour = 160 EUR. Students would do this work unpaid during the course, but a real product must pay for it.
-- API costs are in USD and counted 1:1 with EUR, which slightly overestimates the cost.
-
-| | Pilot | University-wide |
-|---|---|---|
-| Queries per month | 3,000 | 16,000 |
-| AI cost at $0.005 per query | 15 | 80 |
-| Hosting | 10 | 10 |
-| Maintenance (4 h) | 160 | 160 |
-| **Total monthly cost (EUR)** | **185** | **250** |
-| Cost per query, all-in | 0.062 | 0.016 |
-| Cost per active student per month | 0.62 | 0.13 |
-
-The AI cost is small. Most of the cost is the human work of keeping the sources up to date, which is also what keeps the answers correct.
-
-**Cost reduction idea:** retrieval currently sends six full documents. Sending only the relevant passages would cut input tokens by a large factor. Output tokens would then dominate, so the cost per query would fall to roughly $0.003 rather than to zero. This would also reduce the long prompt that makes the model slower and more error-prone.
-
-## Price
-
-Proposed price: **350 EUR per month per university**, including up to 20,000 queries per month. Extra queries would be charged at 0.02 EUR each.
-
-This price is a proposal, not a measured figure. It should be tested in an interview with the BRI. A reference point for the customer is the staff time spent on repetitive enquiries (see Competition).
-
-## Fixed Costs and Break-Even
-
-- **Fixed costs per month:** hosting 10 EUR + maintenance 160 EUR = **170 EUR**.
-- **Variable cost:** about 0.005 EUR per query.
-- **Break-even queries at a 350 EUR price:** (350 - 170) / 0.005 = **36,000 queries per month**, so the 20,000-query allowance is covered with a margin of about 80 EUR per month for one university (350 - 170 - 100 = 80).
-- **Break-even on operating costs:** one paying university is enough, because the fixed costs are small.
-- **Development cost:** the team's development hours are not paid in this project. To recover a real development cost D, the number of months at a 80 EUR margin is D / 80. For example, 300 hours at 40 EUR (12,000 EUR) would need 150 customer-months, which is why a second and third university matter for the case.
-
-## Cold Start
-
-UniGuideAI needs official university documents to give relevant administrative information. The University of Luxembourg provides the initial content base: 27 documents are currently stored in `university_sources/`, each with its official URL and last-checked date. Each new university needs its own documents to be collected, organised and regularly updated, which is the main onboarding effort and is included in the maintenance cost.
-
-## Competition and Evidence of Value
-
-We compared UniGuideAI with Gemini without our sources, using the same 20 questions and the same 92 expected key points (`experiment_results_scores.json` and `baseline_results_scores.json`).
-
-| | Gemini without sources (baseline) | UniGuideAI |
-|---|---|---|
-| Key points covered | 45 / 92 (48.9%) | 79 / 92 (85.9%) |
-| Questions with zero points | 5 | 0 |
-| Mean latency | 10.2 s | 3.2 s |
-
-Key-point coverage measures completeness and does not guarantee factual accuracy.
-
-- **ChatGPT / Gemini (general AI):** free and available 24/7, but not specific to university administration. As the baseline shows, it covers far fewer of the required steps and gives no official citations or last-checked dates.
-- **University websites:** accurate but spread over many pages and PDFs. A timed manual search on uni.lu for a few of our test questions should be added here (time in minutes per question) to quantify the saving.
-- **Administration offices:** reliable but not reachable 24/7 and subject to delays; each answered question is staff time.
-
-## Go-to-Market
-
-1. Pilot with the BRI for one Erasmus application period.
-2. Announce it on the university website and by email to students nominated for Erasmus.
-3. Use pilot results (number of questions, student feedback, fewer enquiries to the BRI) to approach other faculties and then other Erasmus+ universities.
-
-## Risks
-
-- **API availability and rate limits:** observed in testing (HTTP 503 in the baseline run and earlier 429 errors). Mitigation: retry logic, which is already implemented, and a fallback message.
-- **Pricing changes:** Gemini prices change between model generations (Gemini 3.5 Flash-Lite costs 20% more on input and 67% more on output than 3.1 Flash-Lite). Mitigation: the model is set in one environment variable, so another model can be used.
-- **Outdated information:** the main quality risk. Mitigation: last-checked dates in every answer and a monthly review of the sources.
-- **False refusals:** the link check can reject good answers ("I couldn't verify this answer..."), which costs a query without helping the student. This must be reported as a limitation.
-- **Data protection:** questions may contain personal details. The application should not store questions without consent, and hosting inside the EU or university infrastructure is preferred.
+- One paying university covers the fixed costs (7.30 EUR) in the first month.
+- The price only stops covering the cost at about 22,561 questions per month ((149 - 7.30) / 0.0063), far above the roughly 600 outgoing and 250 incoming students per year at Luxembourg.
+- Not included: our own working time (building the app, re-checking the 27 sources, answering support). The 149 EUR is a pilot price; with one university it would not pay for regular maintenance. Cost levers: send fewer documents (3 instead of 6 saves 21%), or use a cheaper model.
