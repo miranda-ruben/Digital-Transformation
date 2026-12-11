@@ -4,7 +4,7 @@
     "key_points_covered": 72,
     "key_points_total": 92,
     "overall_percent": 78.3,
-    "average_per_question_percent": 74.8,
+    "average_per_question_percent": 74.4,
     "questions_with_zero": 3
   },
   "questions": [
@@ -151,9 +151,9 @@
     },
     {
       "question": "I've been accepted at a host university but haven't arranged accommodation yet. What should I consider when looking for housing, including availability, location, costs and the responsibilities I have as an exchange student?",
-      "covered": 3,
+      "covered": 4,
       "total": 4,
-      "score": 0.75,
+      "score": 1.0,
       "points": [
         {
           "key_point": "Consider accommodation costs when comparing the cost of living at the destination.",
@@ -165,7 +165,7 @@
         },
         {
           "key_point": "Consider accommodation availability and location when preparing for the exchange.",
-          "found": false
+          "found": true
         },
         {
           "key_point": "Understand that accommodation is the student's responsibility and that applying early is recommended.",
@@ -275,9 +275,9 @@
     },
     {
       "question": "I'm already studying at my host university and have encountered academic issues, including changes to my selected courses. When should I get in touch with my home university's programme director or faculty mobility coordinator, particularly regarding course changes and credit recognition?",
-      "covered": 2,
+      "covered": 1,
       "total": 3,
-      "score": 0.667,
+      "score": 0.333,
       "points": [
         {
           "key_point": "Recognise that the programme director is responsible for recognising ECTS earned abroad.",
@@ -285,7 +285,7 @@
         },
         {
           "key_point": "Understand that credit recognition is based on the Learning Agreement signed before the exchange.",
-          "found": true
+          "found": false
         },
         {
           "key_point": "Recommend contacting the programme director or relevant faculty mobility contact about academic recognition or agreed courses, while identifying this as a recommendation.",

@@ -1,11 +1,11 @@
 {
   "summary": {
     "questions": 20,
-    "key_points_covered": 45,
+    "key_points_covered": 42,
     "key_points_total": 92,
-    "overall_percent": 48.9,
-    "average_per_question_percent": 44.8,
-    "questions_with_zero": 5
+    "overall_percent": 45.7,
+    "average_per_question_percent": 40.4,
+    "questions_with_zero": 8
   },
   "questions": [
     {
@@ -68,9 +68,9 @@
     },
     {
       "question": "I'm choosing courses at my host university and want to make sure they will count towards my degree at the University of Luxembourg. What needs to be agreed upon in my Learning Agreement, what happens if I change courses during my exchange, and how are the credits recognised when I return?",
-      "covered": 5,
+      "covered": 4,
       "total": 6,
-      "score": 0.833,
+      "score": 0.667,
       "points": [
         {
           "key_point": "Agree on the courses and their recognition through the Learning Agreement.",
@@ -82,7 +82,7 @@
         },
         {
           "key_point": "If courses change during mobility, update the Learning Agreement using Table A2.",
-          "found": true
+          "found": false
         },
         {
           "key_point": "Provide reasons for exceptional course changes.",
@@ -101,9 +101,9 @@
     },
     {
       "question": "I've completed my Erasmus nomination and submitted my application to the host university, but I still haven't received an acceptance letter. What does the University of Luxembourg's official guidance say I should do, and who should I contact if the procedure isn't specified?",
-      "covered": 2,
+      "covered": 3,
       "total": 3,
-      "score": 0.667,
+      "score": 1.0,
       "points": [
         {
           "key_point": "Clearly acknowledge that the available sources do not specify what to do when an acceptance letter has not arrived.",
@@ -115,16 +115,16 @@
         },
         {
           "key_point": "Do not invent a deadline, alternative document or acceptance-letter procedure.",
-          "found": false
+          "found": true
         }
       ],
       "note": ""
     },
     {
       "question": "I'm preparing for an Erasmus semester in another European country. What health insurance arrangements should I make before leaving, and what is the difference between the European Health Insurance Card and the International SOS assistance service?",
-      "covered": 3,
+      "covered": 4,
       "total": 5,
-      "score": 0.6,
+      "score": 0.8,
       "points": [
         {
           "key_point": "Arrange adequate health insurance before travelling.",
@@ -132,7 +132,7 @@
         },
         {
           "key_point": "Know that International SOS provides free 24/7 assistance for mobility trips.",
-          "found": false
+          "found": true
         },
         {
           "key_point": "Ensure that the European Health Insurance Card is valid for the entire mobility period.",
@@ -217,9 +217,9 @@
     },
     {
       "question": "I've found conflicting or unclear instructions on an official University of Luxembourg webpage about my Erasmus mobility. Which University office is responsible for coordinating student mobility, and whom should I approach for clarification?",
-      "covered": 1,
+      "covered": 0,
       "total": 3,
-      "score": 0.333,
+      "score": 0.0,
       "points": [
         {
           "key_point": "Identify the Bureau des Relations Internationales (BRI) as the office that coordinates and promotes Erasmus+ student mobility.",
@@ -227,7 +227,7 @@
         },
         {
           "key_point": "Recommend contacting the BRI for clarification about international mobility, while making clear this is a recommendation based on its responsibilities.",
-          "found": true
+          "found": false
         },
         {
           "key_point": "Do not invent a contact person, contact details or response deadline.",
@@ -512,13 +512,13 @@
     },
     {
       "question": "Can my Certificate of Departure be signed before my last examination?",
-      "covered": 1,
+      "covered": 0,
       "total": 4,
-      "score": 0.25,
+      "score": 0.0,
       "points": [
         {
           "key_point": "The Certificate of Departure cannot be signed before the last examination.",
-          "found": true
+          "found": false
         },
         {
           "key_point": "The signature date cannot precede the official end date of the mobility period.",
@@ -533,28 +533,28 @@
           "found": false
         }
       ],
-      "note": ""
+      "note": "judge failed - scored 0, re-run"
     },
     {
       "question": "Do Free Mover students have to pay tuition fees at their host university?",
-      "covered": 2,
+      "covered": 0,
       "total": 3,
-      "score": 0.667,
+      "score": 0.0,
       "points": [
         {
           "key_point": "Under the historical Free Mover procedure, students paid registration fees at their host institution.",
-          "found": true
+          "found": false
         },
         {
           "key_point": "Students should check the specific fees and requirements of the host institution.",
-          "found": true
+          "found": false
         },
         {
           "key_point": "Outgoing Free Mover mobility is no longer offered from the 2026/2027 academic year.",
           "found": false
         }
       ],
-      "note": ""
+      "note": "judge failed - scored 0, re-run"
     }
   ]
 }
