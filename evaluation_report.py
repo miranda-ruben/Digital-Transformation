@@ -1,5 +1,9 @@
-"""Print the evaluation tables for the README from the saved result files with no API calls"""
+"""Print the evaluation tables for the README from the saved result files (no API calls).
 
+Usage:  python evaluation_report.py
+Reads <name>.json (answers) and <name>_scores.json (key-point scores, from score_key_points.py)
+for the three runs below, so every number in the README comes straight from the data files.
+"""
 import json
 import statistics as st
 from pathlib import Path
@@ -48,6 +52,27 @@ def main():
     ]
     for name, fn in rows:
         print(f"| {name} | " + " | ".join(str(fn(stats[l])) for l in labels) + " |")
+
+    # like-for-like: only questions where no run had an API error or a failed judge call
+    data = {label: (load(a), load(sc)["questions"]) for label, a, sc in RUNS}
+    ok = [
+        i for i in range(len(data[labels[0]][0]))
+        if all(not data[l][0][i]["answer"].startswith("ERROR") and "judge failed" not in data[l][1][i].get("note", "")
+               for l in labels)
+    ]
+    cells = []
+    for l in labels:
+        sc = data[l][1]
+        cov = sum(sc[i]["covered"] for i in ok); tot = sum(sc[i]["total"] for i in ok)
+        cells.append(f"{cov}/{tot} = {100 * cov / tot:.1f}%")
+    print(f"| Same {len(ok)} questions (no API error, no failed judge call in any run) | " + " | ".join(cells) + " |")
+
+    # judge failures make a question score 0 for the wrong reason
+    for label, a, sc in RUNS:
+        failed = [i for i, q in enumerate(load(sc)["questions"], 1) if "judge failed" in q.get("note", "")]
+        if failed:
+            print(f"\nWARNING {label}: the judge call failed for questions {failed} (scored 0 by mistake). "
+                  f"Run: python score_key_points.py --fix {sc.replace('_scores', '')}")
 
     # consistency check: a refused/error answer must score 0, otherwise the scores belong to another run
     for label, a, s in RUNS:

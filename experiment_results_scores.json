@@ -1,11 +1,11 @@
 {
   "summary": {
     "questions": 20,
-    "key_points_covered": 71,
+    "key_points_covered": 73,
     "key_points_total": 92,
-    "overall_percent": 77.2,
-    "average_per_question_percent": 76.2,
-    "questions_with_zero": 2
+    "overall_percent": 79.3,
+    "average_per_question_percent": 78.8,
+    "questions_with_zero": 1
   },
   "questions": [
     {
@@ -151,9 +151,9 @@
     },
     {
       "question": "I've been accepted at a host university but haven't arranged accommodation yet. What should I consider when looking for housing, including availability, location, costs and the responsibilities I have as an exchange student?",
-      "covered": 3,
+      "covered": 4,
       "total": 4,
-      "score": 0.75,
+      "score": 1.0,
       "points": [
         {
           "key_point": "Consider accommodation costs when comparing the cost of living at the destination.",
@@ -165,7 +165,7 @@
         },
         {
           "key_point": "Consider accommodation availability and location when preparing for the exchange.",
-          "found": false
+          "found": true
         },
         {
           "key_point": "Understand that accommodation is the student's responsibility and that applying early is recommended.",
@@ -512,13 +512,13 @@
     },
     {
       "question": "Can my Certificate of Departure be signed before my last examination?",
-      "covered": 0,
+      "covered": 1,
       "total": 4,
-      "score": 0.0,
+      "score": 0.25,
       "points": [
         {
           "key_point": "The Certificate of Departure cannot be signed before the last examination.",
-          "found": false
+          "found": true
         },
         {
           "key_point": "The signature date cannot precede the official end date of the mobility period.",
@@ -533,7 +533,7 @@
           "found": false
         }
       ],
-      "note": "judge failed - scored 0, re-run"
+      "note": ""
     },
     {
       "question": "Do Free Mover students have to pay tuition fees at their host university?",

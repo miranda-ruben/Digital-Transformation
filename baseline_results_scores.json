@@ -1,11 +1,11 @@
 {
   "summary": {
     "questions": 20,
-    "key_points_covered": 42,
+    "key_points_covered": 44,
     "key_points_total": 92,
-    "overall_percent": 45.7,
-    "average_per_question_percent": 40.4,
-    "questions_with_zero": 8
+    "overall_percent": 47.8,
+    "average_per_question_percent": 43.3,
+    "questions_with_zero": 6
   },
   "questions": [
     {
@@ -275,13 +275,13 @@
     },
     {
       "question": "I'm already studying at my host university and have encountered academic issues, including changes to my selected courses. When should I get in touch with my home university's programme director or faculty mobility coordinator, particularly regarding course changes and credit recognition?",
-      "covered": 2,
+      "covered": 1,
       "total": 3,
-      "score": 0.667,
+      "score": 0.333,
       "points": [
         {
           "key_point": "Recognise that the programme director is responsible for recognising ECTS earned abroad.",
-          "found": true
+          "found": false
         },
         {
           "key_point": "Understand that credit recognition is based on the Learning Agreement signed before the exchange.",
@@ -512,13 +512,13 @@
     },
     {
       "question": "Can my Certificate of Departure be signed before my last examination?",
-      "covered": 0,
+      "covered": 1,
       "total": 4,
-      "score": 0.0,
+      "score": 0.25,
       "points": [
         {
           "key_point": "The Certificate of Departure cannot be signed before the last examination.",
-          "found": false
+          "found": true
         },
         {
           "key_point": "The signature date cannot precede the official end date of the mobility period.",
@@ -533,28 +533,28 @@
           "found": false
         }
       ],
-      "note": "judge failed - scored 0, re-run"
+      "note": ""
     },
     {
       "question": "Do Free Mover students have to pay tuition fees at their host university?",
-      "covered": 0,
+      "covered": 2,
       "total": 3,
-      "score": 0.0,
+      "score": 0.667,
       "points": [
         {
           "key_point": "Under the historical Free Mover procedure, students paid registration fees at their host institution.",
-          "found": false
+          "found": true
         },
         {
           "key_point": "Students should check the specific fees and requirements of the host institution.",
-          "found": false
+          "found": true
         },
         {
           "key_point": "Outgoing Free Mover mobility is no longer offered from the 2026/2027 academic year.",
           "found": false
         }
       ],
-      "note": "judge failed - scored 0, re-run"
+      "note": ""
     }
   ]
 }

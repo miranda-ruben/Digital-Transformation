@@ -6,6 +6,8 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+PAUSE_SECONDS = 5                    # pause after each judge call: 12 calls per minute, under the free limit of 15
+RETRY_WAITS = (20, 60, 60, 60)       # seconds to wait after a failed call (429 asks for up to about 60 s)
 REFUSAL_START = "I couldn't find this in the official information"
 NOT_VERIFIED_START = "I couldn't verify this answer"
 
@@ -48,9 +50,10 @@ def is_non_answer(answer):
     )
 
 
-def judge(client, model, answer, key_points, attempts=3):
+def judge(client, model, answer, key_points, attempts=len(RETRY_WAITS) + 1):
     prompt = build_judge_prompt(answer, key_points)
     for attempt in range(attempts):
+        wait = 3
         try:
             response = client.models.generate_content(
                 model=model,
@@ -60,36 +63,57 @@ def judge(client, model, answer, key_points, attempts=3):
             parsed = parse_judge_reply(response.text or "", len(key_points))
             if parsed is not None:
                 return parsed
-        except Exception as error:  # 429 / 503 etc.: wait and retry
-            print(f"  judge call failed ({error}); retrying...")
-        time.sleep(5 * (attempt + 1))
+        except Exception as error:  # 429 / 503 etc.: wait long enough and retry
+            wait = RETRY_WAITS[min(attempt, len(RETRY_WAITS) - 1)]
+            print(f"  judge call failed ({str(error)[:90]}...); waiting {wait} s and retrying")
+        if attempt < attempts - 1:
+            time.sleep(wait)
     return None
 
 
-def score_file(client, model, path):
-    cases = json.loads(Path(path).read_text(encoding="utf-8"))
+def score_case(client, model, case, pause=PAUSE_SECONDS):
+    points = case["expected_key_points"]
+    answer = case.get("answer", "")
+    if is_non_answer(answer):
+        hits = [False] * len(points)
+        note = "refusal/error - scored 0"
+    else:
+        hits = judge(client, model, answer, points)
+        time.sleep(pause)
+        note = ""
+        if hits is None:
+            hits = [False] * len(points)
+            note = "judge failed - scored 0, re-run with --fix"
+    return {
+        "question": case["question"],
+        "covered": sum(hits),
+        "total": len(points),
+        "score": round(sum(hits) / len(points), 3),
+        "points": [{"key_point": p, "found": h} for p, h in zip(points, hits)],
+        "note": note,
+    }
+
+
+def score_file(client, model, path, pause=PAUSE_SECONDS):
+    cases = json.loads(Path(path).read_text(encoding="utf-8-sig"))
     scored = []
     for i, case in enumerate(cases, start=1):
-        points = case["expected_key_points"]
-        answer = case.get("answer", "")
         print(f"Scoring {i}/{len(cases)}...")
-        if is_non_answer(answer):
-            hits = [False] * len(points)
-            note = "refusal/error - scored 0"
-        else:
-            hits = judge(client, model, answer, points)
-            note = ""
-            if hits is None:
-                hits = [False] * len(points)
-                note = "judge failed - scored 0, re-run"
-        scored.append({
-            "question": case["question"],
-            "covered": sum(hits),
-            "total": len(points),
-            "score": round(sum(hits) / len(points), 3),
-            "points": [{"key_point": p, "found": h} for p, h in zip(points, hits)],
-            "note": note,
-        })
+        scored.append(score_case(client, model, case, pause))
+    return scored
+
+
+def fix_file(client, model, path, pause=PAUSE_SECONDS):
+    """Re-judge only the questions whose judge call failed; keep every other score unchanged."""
+    cases = json.loads(Path(path).read_text(encoding="utf-8-sig"))
+    out = Path(path).with_name(Path(path).stem + "_scores.json")
+    scored = json.loads(out.read_text(encoding="utf-8-sig"))["questions"]
+    failed = [i for i, s in enumerate(scored) if "judge failed" in s.get("note", "")]
+    if not failed:
+        print("No failed judge calls in", out.name)
+    for i in failed:
+        print(f"Re-scoring question {i + 1}...")
+        scored[i] = score_case(client, model, cases[i], pause)
     return scored
 
 
@@ -107,7 +131,7 @@ def summarise(scored):
     }
 
 
-def main(paths):
+def main(paths, fix=False):
     from google import genai
 
     load_dotenv()
@@ -119,7 +143,7 @@ def main(paths):
 
     summaries = {}
     for path in paths:
-        scored = score_file(client, model, path)
+        scored = fix_file(client, model, path) if fix else score_file(client, model, path)
         summary = summarise(scored)
         summaries[path] = summary
         out = Path(path).with_name(Path(path).stem + "_scores.json")
@@ -139,12 +163,15 @@ def main(paths):
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         raise SystemExit(__doc__)
-    main(sys.argv[1:3])
+    args = [a for a in sys.argv[1:] if a != "--fix"]
+    main(args[:2], fix="--fix" in sys.argv)
 
-"""Usage (from the project folder):
+"""
+Usage from the project folder:
     python score_key_points.py evaluation_before.json     # score the "before" answers
     python score_key_points.py experiment_results.json    # score the "after" answers
     python score_key_points.py before.json after.json      # compare two runs
+    python score_key_points.py --fix experiment_results.json   # re-judge ONLY the questions that failed before
 
 Each input file is a list of {"question", "expected_key_points", "answer", ...}
 (the format experiment.py writes). Gemini acts as a judge and answers, for every
