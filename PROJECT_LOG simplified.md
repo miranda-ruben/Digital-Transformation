@@ -385,105 +385,91 @@ Overall key-point coverage improved by 3.2 percentage points, and no API rate-li
     "latency_ms": 80.02
 
 ## Final Submission – 13 December 2026
+- Reran and rescored the whole evaluation on 12 December with the final code, so every score file matches its answers file.
+- Added a baseline (Gemini without our documents) and compared three versions on the same 20 questions.
+- Measured the real token use and rebuilt the cost estimate and the business case.
+- Wrote an automated test suite (8 test files) and fixed the two known issues (debug mode and a JSON `null` body).
+- Made the architecture diagram and added an AI notice to the web page.
+- Final result: 73/92 key points (79.3%), against 72/92 for the initial version and 44/92 for the baseline.
 
 ### Feedback After M4
 
-- The improvement from 72 to 75 key points was mainly due to reducing API rate-limit errors rather than improving the application itself.
-- The stricter citation validation mechanism caused incorrect refusals for Q2 and Q9.
-- A baseline evaluation was missing.
-- The API cost estimation did not reflect the actual number of input tokens.
-- Hosting costs and subscription pricing needed to be completed.
+- The gain from 72 to 75 key points came mainly from fewer API rate-limit errors, not from a better application.
+- The link check wrongly refused Q2 and Q9.
+- A baseline was missing.
+- `experiment_results.json` did not parse after a merge.
+- False refusals had to be reported word for word.
+- The cost estimate did not reflect the real number of input tokens (six full documents are sent).
+- Hosting cost and subscription price still had to be filled in.
 
-### Improvements Since M4
+### What We Did Since M4
 
-1. Added a baseline evaluation using Gemini without the official university sources.
-2. Improved prompt instructions to prevent fabricated or modified source URLs.
-3. Implemented an automatic retry mechanism when invalid citations are detected.
-4. Investigated and reduced incorrect refusals for Q2 and Q9.
-5. Measured actual input and output token consumption, including additional API calls caused by retries.
-6. Updated the API cost estimation based on the measured token consumption.
+1. Added `experiment_baseline.py`, which asks the same 20 questions without our documents.
+2. Tightened the prompt so the model does not change source URLs, and added one automatic retry when the link check fails.
+3. Measured the real input and output tokens per question, including the extra calls from retries, and rebuilt the cost estimate (business case in the README).
+4. Rewrote `score_key_points.py` with pauses and longer retries for Gemini's limit of 15 requests per minute, plus a `--fix` mode that re-judges only failed questions. Added `evaluation_report.py`, which prints the comparison tables.
+5. Reran the experiment and the baseline and scored all three runs again on 12 December.
+6. Wrote the tests in `tests/`, turned off Flask debug mode, made a request with a JSON `null` body return 400, and added the AI notice to `index.html`.
+7. Made the architecture diagram (`architecture.dot` and `architecture.png`) and finished the README.
+
+### Why We Reran the Evaluation
+
+The scores that we reported before (79/92, 85.9%) came from a real run on 6 December. After that, our token-testing runs on 7 and 8 December overwrote `experiment_results.json` with new answers (Q4 and Q9 became refusals), but the old scores file and the README table stayed. The scores no longer matched the answers in the repository. We therefore reran and rescored everything on 12 December with the same code. The old run is still in the git history (commit `b48b84d`).
+
+The same code gave 79/92 on 6 December and 73/92 on 12 December. Results move by about 6 key points between runs, so smaller differences should not be read as real improvements.
 
 ### Final Evaluation Results
 
-| Metric | Initial version | M4 version | Final version |
-|---|---:|---:|---:|
-| Evaluation questions | 20 | 20 | 20 |
-| Key points covered | 72/92 | 75/92 | 79/92 |
-| Overall key-point coverage | 78.3% | 81.5% | 85.9% |
-| Questions with zero points | 3 | 2 | 0 |
+| Metric | Initial version | M4 version (as reported) | Final version | Baseline (no sources) |
+|---|---:|---:|---:|---:|
+| Key points covered | 72/92 | 75/92 | 73/92 | 44/92 |
+| Overall key-point coverage | 78.3% | 81.5% | 79.3% | 47.8% |
+| Questions with zero points | 3 | 2 | 1 | 6 |
+| API errors | 3 | 0 | 0 | 1 |
 
-Overall key-point coverage improved by 7.6 percentage points between the initial and final versions. All 20 questions received at least partial credit in the final evaluation.
+On the 16 questions that worked in all three runs (77 key points), the initial version covers 88.3%, the final version 80.5% and the baseline 51.9%.
 
-### Baseline Comparison
-
-| Metric | Gemini without university sources | UniGuideAI |
-|---|---:|---:|
-| Evaluation questions | 20 | 20 |
-| Key points covered | 45/92 | 79/92 |
-| Overall key-point coverage | 48.9% | 85.9% |
-| Questions with zero points | 5 | 0 |
-
-The application achieved an improvement of 37 percentage points compared to the baseline. These results suggest that providing official university sources and structured prompt instructions improves answer completeness.
+- Our documents help a lot: the final version is 31.5 points above Gemini alone (79.3% vs 47.8%).
+- Coverage did not improve over the initial version. Q9 explains most of the gap (5/7 before, 0/7 now). Without Q9 the two versions are one key point apart.
+- What improved is reliability: API errors went from 3 to 0.
+- The M4 gain (72 to 75) came from the pause between requests, not from a better product.
 
 ### Three Failure Cases
 
-#### 1. Q2: Incorrect refusal
+The complete answers, word for word, are in section 6 of the README.
 
-```json
-{
-    "question": "I'm preparing for my Erasmus exchange and need to organise my paperwork. Which documents and administrative forms do I need to complete, who needs to sign them, and what must I upload through the University's mobility portal?",
-    "expected_key_points": [
-        "Prepare a Learning Agreement (LA or OLA) covering at least 30 ECTS.",
-        "Obtain the required signatures from the student, programme director and host institution.",
-        "Upload the signed mobility contract through the mobility portal.",
-        "Complete the OLS language evaluation if the teaching language is not the student's mother tongue."
-    ],
-    "answer": "I couldn't verify this answer using the approved university sources.",
-    "latency_ms": 8570.75
-}
-```
+#### 1. Q9: a good answer turned into a refusal (0/7)
 
-**Reason:** The citation validation mechanism rejected the generated answer because of an unapproved source URL.
+**Question:** "I'm preparing a timeline for my upcoming Erasmus semester. Which important deadlines and administrative milestones should I track before departure, after arriving at the host university, at the end of my exchange and after returning to Luxembourg?"
 
-**Improvement:** Additional prompt instructions and an automatic retry mechanism were introduced. In the final evaluation, Q2 received 3/4 points.
+**Answer, word for word:** "I couldn't verify this answer using the approved university sources."
 
-#### 2. Q9: Incorrect refusal
+**Why:** The link check blocks any answer that cites a URL outside the approved list. The initial version had no check and scored 5/7. A timeline cites many pages, so one slightly wrong link is more likely, and the retry did not fix it. Not fixed yet. A looser link match, or showing the answer with a warning instead of blocking it, could help.
 
-```json
-{
-    "question": "I'm preparing a timeline for my upcoming Erasmus semester. Which important deadlines and administrative milestones should I track before departure, after arriving at the host university, at the end of my exchange and after returning to Luxembourg?",
-    "expected_key_points": [
-        "Regularly check the university student email account for mobility instructions.",
-        "Ensure the European Health Insurance Card is valid before departure.",
-        "After arrival, obtain the signed and stamped Certificate of Arrival and upload it to the mobility portal.",
-        "Update the Learning Agreement within the first month after arrival if courses or ECTS change.",
-        "At the end of the exchange, obtain and upload the Certificate of End of Stay and the required Learning Agreement documents.",
-        "Complete the online mobility report.",
-        "After returning, provide the required Transcript of Records to the academic contact."
-    ],
-    "answer": "I couldn't verify this answer using the approved university sources.",
-    "latency_ms": 5760.04
-}
-```
+#### 2. Q10: incomplete answer (1/3)
 
-**Reason:** Gemini generated modified source URLs that were rejected by the citation validation mechanism.
+**Question:** "I'm already studying at my host university and have encountered academic issues, including changes to my selected courses. When should I get in touch with my home university's programme director or faculty mobility coordinator, particularly regarding course changes and credit recognition?"
 
-**Improvement:** The application now retries the generation once when invalid citations are detected. In the final evaluation, Q9 received 5/7 points.
+**Missed:** that the programme director recognises the ECTS earned abroad, and that recognition is based on the Learning Agreement signed before the exchange.
 
-#### 3. Q11: Missing academic-year warning
+**Why:** The answer only covers the "when" part (submit changes early, get both universities to approve). It never says who recognises the credits. Not fixed yet.
 
-The complete original question, expected key points, generated answer and latency are documented under the M4 failure cases section of this project log.
+#### 3. Q19: correct but incomplete answer (1/4)
 
-**Reason:** The generated answer provided financial information for the 2025/2026 academic year but did not explicitly warn that these amounts were not confirmed for 2026/2027.
+**Question:** "Can my Certificate of Departure be signed before my last examination?"
 
-**Result:** This remains a known limitation of the application. In the final evaluation, Q11 received 5/6 points.
+**Missed:** that the signature date cannot precede the official end of the mobility period, that an authorised representative of the host institution must sign, and that the signed PDF must be uploaded through the mobility portal.
 
+**Why:** The yes/no part is right, but the answer stops there and repeats the same two links instead of adding the practical steps. Not fixed yet.
+
+The earlier false refusals named in the M4 feedback: Q2 is now answered (3/4), while Q9 is still blocked.
 
 ### Remaining Limitations
 
 - Limited retrieval precision due to keyword-based document selection.
+- The link check sometimes blocks good answers (Q9).
 - No independent deadline validation.
 - Citation URL validation does not guarantee factual correctness.
-- Free-tier API rate limits.
-- AI-based evaluation scores may vary between experiments.
-
+- Free-tier API rate limits (15 requests per minute).
+- Scores are given by an AI judge and vary between runs by about 6 key points.
+- Our 20 test questions were written by the team, not by real students.
