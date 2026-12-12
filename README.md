@@ -125,30 +125,40 @@ Answer, word for word: "I couldn't verify this answer using the approved univers
 Why: the link check blocks any answer that cites a URL outside the approved list. The initial version had no check and scored 5/7 on this question, so the check made things worse here. A timeline answer cites many pages, which makes it more likely that one link is slightly off, and the retry did not fix it. Not fixed yet. We could match cited links more loosely, or show the answer with a warning instead of blocking it.
  
 **2. Q10: incomplete answer (1/3)**
-Question: "I'm already studying at my host university and have encountered academic issues, including changes to my selected courses. When should I get in touch with my home university's programme director or faculty mobility coordinator, particularly regarding course changes and credit recognition?" Why: the link check blocks any answer that cites a URL outside the approved list. The initial version had no check and scored 5/7 on this question, so the check made things worse here. A timeline answer cites many pages, which makes it more likely that one link is slightly off, and the retry did not fix it. Not fixed yet. We could match cited links more loosely, or show the answer with a warning instead of blocking it.
 
-Answer, word for word:
+- **Question:** "I'm already studying at my host university and have encountered academic issues, including changes to my selected courses. When should I get in touch with my home university's programme director or faculty mobility coordinator, particularly regarding course changes and credit recognition?"
+- **Answer, word for word:**
 
-When to Get in Touch Regarding Course Changes and Credit Recognition
+  > When to Get in Touch Regarding Course Changes and Credit Recognition
+  >
+  > According to the available official sources, you should get in touch with your home university regarding course changes and academic issues according to the following guidelines:
+  >
+  > 1. Course Changes and Modifications
+  > - You should make and submit changes before or during the first month of your stay at the host university (https://www.uni.lu/wp-content/uploads/sites/9/2024/02/FDEF-How-to-create-and-fill-out-my-Online-Learning-Agreement-OLA-FDEF.pdf, Last checked: 12.11.2026).
+  > - It is absolutely important that you get both universities (home and host) approval before making your final course choice, as enrolling in courses without approval risks them not getting validated even if successfully completed (https://www.uni.lu/wp-content/uploads/sites/9/2024/02/FDEF-How-to-create-and-fill-out-my-Online-Learning-Agreement-OLA-FDEF.pdf, Last checked: 12.11.2026).
+  > - If you need to make modifications due to unavailable courses, schedule overlaps, or a change of mind, you must send the modified Learning Agreement as soon as possible and before the host university's modification deadline (https://www.uni.lu/en/mobility/outgoing-student-mobility/free-mover/, Last checked: 14.11.2026).
+  >
+  > 2. Academic Issues and Failed Exams
+  > - If you encounter failed exams and re-sits are not possible at the host university, you should consult "Dettes de mobilite" in your study programme's Moodle documentation or contact your study programme administrator (https://www.uni.lu/en/mobility/outgoing-student-mobility/free-mover/, Last checked: 14.11.2026).
+  >
+  > Recommendation on Next Steps
+  > If you have questions about Erasmus+ or student mobility, you are recommended to contact the International Relations Office (BRI), as it is responsible for coordinating Erasmus+ student mobility (https://www.uni.lu/fdef-en/study-abroad/, Last checked: 12.11.2026). For faculty-specific matters, course approvals, and recognition of credits, you may contact your faculty mobility contact, such as Stephanie Anderson for the FDEF faculty at stephanie.anderson@uni.lu (https://www.uni.lu/wp-content/uploads/sites/9/2024/02/FDEF-How-to-create-and-fill-out-my-Online-Learning-Agreement-OLA-FDEF.pdf, Last checked: 12.11.2026). This is a recommendation based on documented responsibilities, not an explicitly stated university procedure.
 
-According to the available official sources, you should get in touch with your home university regarding course changes and academic issues according to the following guidelines:
-
-1. Course Changes and Modifications
-- You should make and submit changes before or during the first month of your stay at the host university (https://www.uni.lu/wp-content/uploads/sites/9/2024/02/FDEF-How-to-create-and-fill-out-my-Online-Learning-Agreement-OLA-FDEF.pdf, Last checked: 12.11.2026).
-- It is absolutely important that you get both universities (home and host) approval before making your final course choice, as enrolling in courses without approval risks them not getting validated even if successfully completed (https://www.uni.lu/wp-content/uploads/sites/9/2024/02/FDEF-How-to-create-and-fill-out-my-Online-Learning-Agreement-OLA-FDEF.pdf, Last checked: 12.11.2026).
-- If you need to make modifications due to unavailable courses, schedule overlaps, or a change of mind, you must send the modified Learning Agreement as soon as possible and before the host university's modification deadline (https://www.uni.lu/en/mobility/outgoing-student-mobility/free-mover/, Last checked: 14.11.2026).
-
-2. Academic Issues and Failed Exams
-- If you encounter failed exams and re-sits are not possible at the host university, you should consult "Dettes de mobilite" in your study programme's Moodle documentation or contact your study programme administrator (https://www.uni.lu/en/mobility/outgoing-student-mobility/free-mover/, Last checked: 14.11.2026).
-
-Recommendation on Next Steps
-If you have questions about Erasmus+ or student mobility, you are recommended to contact the International Relations Office (BRI), as it is responsible for coordinating Erasmus+ student mobility (https://www.uni.lu/fdef-en/study-abroad/, Last checked: 12.11.2026). For faculty-specific matters, course approvals, and recognition of credits, you may contact your faculty mobility contact, such as Stephanie Anderson for the FDEF faculty at stephanie.anderson@uni.lu (https://www.uni.lu/wp-content/uploads/sites/9/2024/02/FDEF-How-to-create-and-fill-out-my-Online-Learning-Agreement-OLA-FDEF.pdf, Last checked: 12.11.2026). This is a recommendation based on documented responsibilities, not an explicitly stated university procedure.
+- **Missed:** (1) that the programme director is responsible for recognising the ECTS earned abroad, and (2) that credit recognition is based on the Learning Agreement signed before the exchange. It only got the third point, which is to contact the programme director or faculty mobility contact, and it correctly labelled this as a recommendation.
+- **Why:** The answer is not wrong, but it only answers the "when" part of the question (submit changes early, get both universities to approve). The question also asked about credit recognition, and the answer never says who recognises the credits or that the signed Learning Agreement is what the recognition is based on. Our best guess is that the model focused on the Learning Agreement how-to and the free-mover page and treated the question as a deadline question. Not fixed yet. A prompt line asking the model to cover every part of a multi-part question would be the first thing to try.
  
-**3. Q19: partial answer (1/4)**
-Question: "Can my Certificate of Departure be signed before my last examination?"
-Answer, word for word: TODO-TEAM: paste the full answer for Q19 (same command, with `d[18]`).
-Missed: that the signature date cannot precede the official end date of the mobility period, that an authorised representative of the host institution signs, and that the signed certificate is uploaded as a PDF through the mobility portal.
-Why: the first key point is right, but the answer cites a Certificate of Attendance document. The other details may sit in a document that was not among the six selected. TODO-TEAM: open the cited document and check whether those three facts are in it.
+**3. Q19: correct but incomplete answer (1/4)**
+
+- **Question:** "Can my Certificate of Departure be signed before my last examination?"
+- **Answer, word for word:**
+
+  > No, your Certificate of Departure cannot be signed before your last examination. According to the official documentation, the date of signature for the Certificate of Departure cannot precede your last exam date https://www.uni.lu/wp-content/uploads/sites/9/2026/01/27134849/CertificateOfAttendance_ErasmusStudies.pdf (Last checked: 12.11.2026) and https://www.uni.lu/wp-content/uploads/sites/9/2024/10/Attestations-Erasmus-Studies_24-25.pdf (Last checked: 12.11.2026). It must be signed by your host institution before your return and on or after the date of your last exam https://www.uni.lu/wp-content/uploads/sites/9/2026/01/27134849/CertificateOfAttendance_ErasmusStudies.pdf (Last checked: 12.11.2026) and https://www.uni.lu/wp-content/uploads/sites/9/2024/10/Attestations-Erasmus-Studies_24-25.pdf (Last checked: 12.11.2026).
+  >
+  > Recommendation:
+  > If you need clarification regarding your mobility documents or the timing of your departure signature, we recommend contacting the International Relations Office (BRI) or the Outgoing Mobility Office (BRI Outgoing) at bri.outgoing@uni.lu, as they are responsible for coordinating Erasmus+ student mobility.
+
+- **Missed:** (1) that the signature date cannot precede the official end date of the mobility period, (2) that the certificate must be signed by an authorised representative of the host institution, and (3) that the signed certificate must be uploaded as a PDF through the mobility portal. It only got the main point, that it cannot be signed before the last examination.
+- **Why:** The yes/no part is right, but the answer stops there and repeats the same two links twice instead of adding the practical steps from those documents. The judge was also strict on point (2): the answer does say the host institution must sign, but it does not say "authorised representative". Not fixed yet. The practical cost for a student is small, since the main answer is correct, but they would not learn that the signed PDF has to be uploaded.
  
 ### Run the tests and the evaluation
  
