@@ -83,6 +83,7 @@ The application uses keyword-based document selection to identify up to six rele
 - Rejection of unapproved source URLs.
 - Handling of API rate limits and temporary service failures.
 - Clear error messages for users.
+- Automatic retry when the generated answer contains unapproved source URLs.
 
 ## 6. Evaluation
 
@@ -146,6 +147,10 @@ The generated answer provided financial information for the 2025/2026 academic y
 Reason: The model did not distinguish between historical and current financial information.
 This remains a known limitation of the application.
 
+The complete original questions, generated answers
+and detailed failure analyses are documented in
+[PROJECT_LOG.md](PROJECT_LOG.md).
+
 ### Run the Automated Tests
 
 - `pip install -r requirements.txt`
@@ -189,11 +194,13 @@ Atleast for now, UniGuideAI does not require students to create an account or pr
 
 Student questions and selected university documents are transmitted to Google Gemini to generate answers. Students should avoid submitting sensitive or confidential information like passwords.
 
+For the Interviews in M1, all participants that got interviewed consented to their experience being used and documented in this project.
+
 The application does not intentionally store student conversations permanently. Data retention by the external AI provider depends on Google's applicable API terms and policies.
 
 Potential risks include incorrect, incomplete, outdated or biased information. Official university sources, citation validation and last-checked dates are used to reduce these risks but it will not make the app 100% accurate.
 
-UniGuideAI provides administrative guidance rather, therefore unlikely to be classified as a high-risk AI system under the EU AI Act in its current form. Students should verify important information with the relevant university department.
+UniGuideAI provides administrative guidance rather than making decisions regarding student admission, eligibility or financial support. Therefore, it is unlikely to be classified as a high-risk AI system under the EU AI Act in its current form. Students should verify important information with the relevant university department.
 
 ## 8. Business Case
 

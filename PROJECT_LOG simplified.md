@@ -220,9 +220,9 @@ They check that:
 ### Run the key-point evaluation
 `expected_answers.json` lists the key points each of the 20 answers must contain.
 
-    python experiment.py                                    # writes experiment_results.json
-    python score_key_points.py experiment_results.json      # scores the key points
-    python score_key_points.py evaluation_before.json experiment_results.json   # before vs after
+    python experiment.py                                     (writes experiment_results.json)
+    python score_key_points.py experiment_results.json       (scores the key points)
+    python score_key_points.py evaluation_before.json experiment_results.json   (before vs after)
 
 Gemini judges, for each key point, whether the answer contains it; the script counts the results.
 A refusal or error scores 0. Details are saved in `*_scores.json`. Scores can vary by a point or two between runs.
@@ -384,5 +384,106 @@ Overall key-point coverage improved by 3.2 percentage points, and no API rate-li
     "answer": "ERROR: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 405.319627ms.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.5-flash-lite'}, 'quotaValue': '15'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '0s'}]}}",
     "latency_ms": 80.02
 
+## Final Submission – 13 December 2026
 
+### Feedback After M4
+
+- The improvement from 72 to 75 key points was mainly due to reducing API rate-limit errors rather than improving the application itself.
+- The stricter citation validation mechanism caused incorrect refusals for Q2 and Q9.
+- A baseline evaluation was missing.
+- The API cost estimation did not reflect the actual number of input tokens.
+- Hosting costs and subscription pricing needed to be completed.
+
+### Improvements Since M4
+
+1. Added a baseline evaluation using Gemini without the official university sources.
+2. Improved prompt instructions to prevent fabricated or modified source URLs.
+3. Implemented an automatic retry mechanism when invalid citations are detected.
+4. Investigated and reduced incorrect refusals for Q2 and Q9.
+5. Measured actual input and output token consumption, including additional API calls caused by retries.
+6. Updated the API cost estimation based on the measured token consumption.
+
+### Final Evaluation Results
+
+| Metric | Initial version | M4 version | Final version |
+|---|---:|---:|---:|
+| Evaluation questions | 20 | 20 | 20 |
+| Key points covered | 72/92 | 75/92 | 79/92 |
+| Overall key-point coverage | 78.3% | 81.5% | 85.9% |
+| Questions with zero points | 3 | 2 | 0 |
+
+Overall key-point coverage improved by 7.6 percentage points between the initial and final versions. All 20 questions received at least partial credit in the final evaluation.
+
+### Baseline Comparison
+
+| Metric | Gemini without university sources | UniGuideAI |
+|---|---:|---:|
+| Evaluation questions | 20 | 20 |
+| Key points covered | 45/92 | 79/92 |
+| Overall key-point coverage | 48.9% | 85.9% |
+| Questions with zero points | 5 | 0 |
+
+The application achieved an improvement of 37 percentage points compared to the baseline. These results suggest that providing official university sources and structured prompt instructions improves answer completeness.
+
+### Three Failure Cases
+
+#### 1. Q2: Incorrect refusal
+
+```json
+{
+    "question": "I'm preparing for my Erasmus exchange and need to organise my paperwork. Which documents and administrative forms do I need to complete, who needs to sign them, and what must I upload through the University's mobility portal?",
+    "expected_key_points": [
+        "Prepare a Learning Agreement (LA or OLA) covering at least 30 ECTS.",
+        "Obtain the required signatures from the student, programme director and host institution.",
+        "Upload the signed mobility contract through the mobility portal.",
+        "Complete the OLS language evaluation if the teaching language is not the student's mother tongue."
+    ],
+    "answer": "I couldn't verify this answer using the approved university sources.",
+    "latency_ms": 8570.75
+}
+```
+
+**Reason:** The citation validation mechanism rejected the generated answer because of an unapproved source URL.
+
+**Improvement:** Additional prompt instructions and an automatic retry mechanism were introduced. In the final evaluation, Q2 received 3/4 points.
+
+#### 2. Q9: Incorrect refusal
+
+```json
+{
+    "question": "I'm preparing a timeline for my upcoming Erasmus semester. Which important deadlines and administrative milestones should I track before departure, after arriving at the host university, at the end of my exchange and after returning to Luxembourg?",
+    "expected_key_points": [
+        "Regularly check the university student email account for mobility instructions.",
+        "Ensure the European Health Insurance Card is valid before departure.",
+        "After arrival, obtain the signed and stamped Certificate of Arrival and upload it to the mobility portal.",
+        "Update the Learning Agreement within the first month after arrival if courses or ECTS change.",
+        "At the end of the exchange, obtain and upload the Certificate of End of Stay and the required Learning Agreement documents.",
+        "Complete the online mobility report.",
+        "After returning, provide the required Transcript of Records to the academic contact."
+    ],
+    "answer": "I couldn't verify this answer using the approved university sources.",
+    "latency_ms": 5760.04
+}
+```
+
+**Reason:** Gemini generated modified source URLs that were rejected by the citation validation mechanism.
+
+**Improvement:** The application now retries the generation once when invalid citations are detected. In the final evaluation, Q9 received 5/7 points.
+
+#### 3. Q11: Missing academic-year warning
+
+The complete original question, expected key points, generated answer and latency are documented under the M4 failure cases section of this project log.
+
+**Reason:** The generated answer provided financial information for the 2025/2026 academic year but did not explicitly warn that these amounts were not confirmed for 2026/2027.
+
+**Result:** This remains a known limitation of the application. In the final evaluation, Q11 received 5/6 points.
+
+
+### Remaining Limitations
+
+- Limited retrieval precision due to keyword-based document selection.
+- No independent deadline validation.
+- Citation URL validation does not guarantee factual correctness.
+- Free-tier API rate limits.
+- AI-based evaluation scores may vary between experiments.
 
