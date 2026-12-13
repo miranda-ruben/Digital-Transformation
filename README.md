@@ -8,6 +8,8 @@ University of Luxembourg
 
 **Repository:** https://github.com/miranda-ruben/Digital-Information
 
+**Demo video:** https://youtu.be/m6eijN910Mg
+
 ## 1. What It Does
 
 UniGuideAI answers University of Luxembourg students' questions about Erasmus+, free-mover exchanges and the paperwork around them. A student types a question and gets an answer based only on 27 official uni.lu documents. Every answer shows its source links and the date each source was last checked. If the documents don't cover the question, the app says so and doesn't guess.
@@ -307,3 +309,16 @@ We would start with the BRI's own emails and a link on the uni.lu Erasmus pages.
 - Contributed to the prompt improvements in `prompt.py`.
 - Wrote and updated the project documentation in `README.md` and `PROJECT_LOG.md`.
 - Contributed to the preparation of the final report and presentation.
+
+
+**Rayan Essifi**
+
+- Defined the MVP scope, user journey and acceptance criteria.
+- Organised and divided the MVP tasks between the three team members.
+- Improved prompts to generate more complete Erasmus answers, including better handling of partial answers and source citations (`prompt.py`).
+- Updated the 10 evaluation questions and their expected key points (`expected_answers.json`).
+- Added Gemini answer analysis to evaluate generated responses (`gemini_answer_analysis.md`).
+- Created a repeatable Erasmus testing experiment and updated the test results (`experiment.py`, `experiment_results.json`).
+- Ran the experiment multiple times, refining the prompts and expected answers until the AI could address all questions accurately and comprehensively.
+- Added safeguards for out-of-scope questions and improved the handling of Gemini timeouts and missing information (`app.py`).
+- Improved the website's design and usability, including the layout, answer cards, send button, spacing, loading indicator, source presentation and mobile compatibility (`index.html`).
