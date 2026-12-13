@@ -290,8 +290,9 @@ We would start with the BRI's own emails and a link on the uni.lu Erasmus pages.
 - Did the source loading and document selection in `app.py/`
 - Built the key-point evaluation: `expected_answers.json` checks, `score_key_points.py` and `evaluation_report.py`
 - Ran the evaluation and the no-sources baseline, and wrote up the results and the three failure cases.
-- Made the architecture diagram.
+- Made the first architecture sketch.
 - Wrote the business case
+- Made the final architecture diagram on drawio, added the AI notice to `index.html` and assembled the final README.
 
 **Miranda Lopes Ruben**
 - Developed the frontend in `index.html`, allowing students to submit questions and receive AI-generated answers.
