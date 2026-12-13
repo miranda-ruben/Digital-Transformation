@@ -48,6 +48,8 @@ UniGuideAI answers University of Luxembourg students' questions about Erasmus+, 
 
 The browser (index.html) sends the student's question to our Flask server (app.py). The server picks the six most relevant documents from university_sources/ (27 official uni.lu documents, each with its URL and last-checked date), builds the prompt with prompt.py and calls the Google Gemini API. The API key and the model name are read from .env, which Git ignores. The server then checks the answer, only approved uni.lu links are allowed, otherwise the answer is blocked. The browser shows the answer with its source links and dates. The only data that leaves our system is the question, the six source texts and the prompt instructions, sent to Google over HTTPS. Our server stores nothing.
 
+![System Architecture](Milestones_and_Diagram/architecture.drawio%20-%20Copy.png)
+
 ## 5. AI Components
 
 ### Technologies
