@@ -298,3 +298,13 @@ We would start with the BRI's own emails and a link on the uni.lu Erasmus pages.
 - Ran the evaluation and the no-sources baseline, and wrote up the results and the three failure cases.
 - Made the architecture diagram.
 - Wrote the business case
+
+**Miranda Lopes Ruben**
+- Developed the frontend in index.html, allowing students to submit questions and receive AI-generated answers.
+- Developed parts of the Flask backend in app.py and connected the frontend to the backend.
+- Integrated the Google Gemini API into the application.
+- Implemented error handling for API failures and invalid requests.
+- Improved the citation validation process by introducing a retry mechanism when Gemini generates invalid URLs.
+- Contributed to the prompt improvements in prompt.py.
+- Wrote and updated the project documentation in README.md and PROJECT_LOG.md.
+- Contributed to the preparation of the final report and presentation.
